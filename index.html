@@ -304,6 +304,7 @@ const cy = radius;
 
 let currentAngle = 0;
 let spinning = false;
+let audioCtx = null;
 
 function drawWheel(rotation) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -556,8 +557,7 @@ function launchFireworks(x, y) {
 // === Sound Effect ===
 function playCelebrationSound() {
   try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
+    if (!audioCtx) return;
     // Arpeggio: C5 E5 G5 C6 (ta-da!)
     const notes = [523.25, 659.25, 783.99, 1046.5]; // frequencies in Hz
     const startTime = audioCtx.currentTime;
@@ -620,6 +620,15 @@ function spawnConfetti(x, y) {
 
 function spin() {
   if (spinning) return;
+
+  // Init audio context on user click (required by mobile browsers)
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+
   spinning = true;
   spinBtn.disabled = true;
   resultEl.textContent = '';
